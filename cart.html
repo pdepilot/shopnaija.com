@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shopping Cart - Shop Naija</title>
+  <link rel="stylesheet" href="CSS/cart.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Agbalumo&family=Dancing+Script:wght@400..700&family=Playpen+Sans:wght@100..800&family=Titan+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/Style.css">
+  <style>
+    body {
+      background-color: #f5f5f5;
+    }
+    .main {
+      min-height: 600px;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <!-- replicate navbar structure from other pages for consistency -->
+    <div class="bar">
+      <i class="fa-solid fa-bars" id="bar"></i>
+      <div class="dropdown" data-aos="fade-down">
+        <a href="appliances.html" class="item">Appliances</a> 
+        <a href="Phones.html" class="item">Phones & Accessories</a> 
+        <a href="health.html" class="item">Health & Beauty</a>
+        <a href="#" class="item">Home & Office</a>
+        <a href="#" class="item">Electronics</a>
+        <a href="#" class="item">Fashion</a>
+        <a href="#" class="item">Supermarket</a>
+        <a href="#"class="item">Computing</a>
+        <a href="#"class="item">Baby Products</a>
+        <a href="#"class="item">Gaming</a>
+        <a href="#"class="item">Musical Instruments</a>
+        <a href="#"class="item">Other categories</a>
+      </div>
+    </div>
+
+    <h2>Sh<i class="fa-solid fa-star" id="star"></i>p Naija</h2>
+
+    <!-- include id on search input to match index page and enable JS filtering if used -->
+    <input type="text" placeholder="  Search Products and Categories" class="search" id="search">
+    <button class="search-button">Search</button>
+    <ul>
+      <li><a href="index.html">Home <i class="fa-solid fa-house"></i></a></li>
+      <li><a href="account.html">Hi, Marvel  <i class="fa-regular fa-user"></i></a></li>
+      <li><a href="cart.html" class="active">Cart  <i class="fa-solid fa-cart-arrow-down"><span id="cart-count"></span></i></a></li>
+    </ul>
+  </div>
+  <br>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="empty-cart">
+      <div class="cart-icon">
+        <i class="fa-solid fa-cart-shopping"></i>
+      </div>
+      <h2>Your cart is empty!</h2>
+      <p>Browse our categories and discover our best deals!</p>
+      <a href="index.html"><button class="shop-btn">Start Shopping</button></a>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-column">
+      <h4>NEED HELP?</h4>
+      <ul>
+        <li>Chat with us</li>
+        <li>Help Center</li>
+        <li>Contact Us</li>
+      </ul>
+      <h4>USEFUL LINKS</h4>
+      <ul>
+        <li>Service Center</li>
+        <li>How to shop on Shop Naija?</li>
+        <li>Delivery options and timelines</li>
+        <li>How to return a product?</li>
+      </ul>
+    </div>
+    <div class="footer-column">
+      <h4>ABOUT SHOP NAIJA</h4>
+      <ul>
+        <li>About us</li>
+        <li>Careers</li>
+        <li>Corporate Website</li>
+        <li>Terms and Conditions</li>
+        <li>Privacy Notice</li>
+        <li>Cookie Notice</li>
+      </ul>
+    </div>
+    <div class="footer-column">
+      <h4>MAKE MONEY WITH SHOP NAIJA</h4>
+      <ul>
+        <li>Sell on Shop Naija</li>
+        <li>Vendor Hub</li>
+        <li>Become a Sales Consultant</li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- cart functionality removed; script dependencies disabled -->
+  <!--
+  <script src="Javascript/cart.js"></script>
+  <script>
+    // Display cart when page loads
+    window.addEventListener('load', function() {
+      displayCart();
+    });
+  </script>
+  -->
+
+</body>
+</html>
