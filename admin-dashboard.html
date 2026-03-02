@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Shop Naija · Admin World (fully interactive)</title>
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Agbalumo&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f0f5fa;
+      color: #1a2639;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* ---------- admin layout (collapsible desktop) ---------- */
+    .admin-container {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+      transition: grid-template-columns 0.25s ease;
+    }
+
+    .admin-container.sidebar-collapsed {
+      grid-template-columns: 85px 1fr;
+    }
+
+    /* ----- SIDEBAR (afrobeat vibe, collapsible) ----- */
+    .admin-sidebar {
+      background: linear-gradient(180deg, #0B1E33 0%, #102b44 100%);
+      backdrop-filter: blur(2px);
+      color: #e0edff;
+      padding: 1.8rem 0.7rem;
+      box-shadow: 4px 0 20px rgba(0, 20, 40, 0.5);
+      border-right: 1px solid #2d4b6e;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.25s ease;
+      overflow-x: hidden;
+      white-space: nowrap;
+    }
+
+    .admin-sidebar .sidebar-logo {
+      font-family: 'Agbalumo', cursive;
+      font-size: 2.2rem;
+      text-align: center;
+      padding-bottom: 1.5rem;
+      border-bottom: 2px dashed #3f6792;
+      margin-bottom: 2rem;
+      color: #fff;
+      letter-spacing: 1px;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .admin-sidebar .sidebar-logo i {
+      color: #f5b342;
+      text-shadow: 0 0 8px #f5b342;
+    }
+
+    .sidebar-collapsed .admin-sidebar .sidebar-logo span {
+      display: none;
+    }
+    .sidebar-collapsed .admin-sidebar .sidebar-logo {
+      font-size: 1.8rem;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0.9rem 1rem;
+      border-radius: 18px 8px 18px 8px;
+      color: #bdd3f0;
+      font-weight: 500;
+      transition: 0.25s;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 1rem;
+      text-align: left;
+    }
+
+    .nav-item i {
+      width: 26px;
+      font-size: 1.3rem;
+      color: #f5b342;
+      flex-shrink: 0;
+    }
+
+    .nav-item:hover {
+      background: #1c3c5e;
+      color: white;
+      transform: translateX(6px);
+      border-radius: 8px 18px 8px 18px;
+    }
+
+    .nav-item.active {
+      background: #2c4f77;
+      color: white;
+      box-shadow: 0 6px 14px #0a1e32;
+      border-left: 4px solid #f5b342;
+    }
+
+    .sidebar-collapsed .admin-sidebar .nav-item span {
+      display: none;
+    }
+
+    .sidebar-collapsed .admin-sidebar .nav-item {
+      justify-content: center;
+      padding: 0.9rem 0;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 2rem;
+      border-top: 1px solid #2f4b6b;
+      font-size: 0.9rem;
+      color: #95b7db;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .admin-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .admin-profile img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #f5b342;
+      object-fit: cover;
+      background: #b6d0e8;
+      flex-shrink: 0;
+    }
+
+    .admin-profile span { font-weight: 600; color: white; }
+
+    .sidebar-collapsed .admin-profile div, 
+    .sidebar-collapsed .sidebar-footer > div:not(.admin-profile) span {
+      display: none;
+    }
+
+    .sidebar-collapsed .sidebar-footer {
+      align-items: center;
+    }
+
+    .sidebar-collapsed .admin-profile {
+      justify-content: center;
+    }
+
+    .collapse-toggle {
+      background: #1c3c5e;
+      border: none;
+      color: #f5b342;
+      font-size: 1.2rem;
+      padding: 0.5rem;
+      border-radius: 40px;
+      cursor: pointer;
+      margin: 0 0 1rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+      width: 40px;
+      align-self: center;
+    }
+
+    .collapse-toggle:hover {
+      background: #2c4f77;
+      transform: scale(1.05);
+    }
+
+    /* ----- MAIN DASHBOARD AREA ----- */
+    .admin-main {
+      padding: 1.8rem 2rem 2.5rem;
+      overflow-y: auto;
+      background: #f0f5fa;
+    }
+
+    /* header with search & icons */
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-title h1 {
+      font-weight: 700;
+      font-size: 2.1rem;
+      color: #0e2a41;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title h1 span {
+      background: #f5b342;
+      padding: 0.2rem 0.8rem;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      color: #0a1e2f;
+      font-weight: 600;
+    }
+
+    /* search bar */
+    .search-wrapper {
+      display: flex;
+      align-items: center;
+      background: white;
+      border-radius: 60px;
+      padding: 0.4rem 0.4rem 0.4rem 1.5rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      flex: 1;
+      max-width: 400px;
+      border: 1px solid #d9e2ef;
+    }
+    .search-wrapper i {
+      color: #f5b342;
+      font-size: 1.2rem;
+    }
+    .search-wrapper input {
+      border: none;
+      padding: 0.7rem 0.5rem;
+      font-size: 1rem;
+      width: 100%;
+      background: transparent;
+      outline: none;
+    }
+    .search-wrapper button {
+      background: #0d6efd;
+      border: none;
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 60px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .search-wrapper button:hover {
+      background: #0b5ed7;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #1f3b58;
+      color: white;
+      border: none;
+      font-size: 1.8rem;
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    /* header icons with badges */
+    .header-icons {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      position: relative;
+    }
+    .icon-badge {
+      position: relative;
+      cursor: pointer;
+      font-size: 1.5rem;
+      color: #1f3b58;
+    }
+    .badge-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #f5b342;
+      color: #0b2a44;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 40px;
+      border: 2px solid white;
+    }
+
+    /* popup overlay + forms */
+    .overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(3px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .popup-card {
+      background: white;
+      max-width: 450px;
+      width: 90%;
+      border-radius: 32px 12px 32px 12px;
+      padding: 2rem;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5);
+      animation: fadeIn 0.2s;
+    }
+    .popup-card h2 {
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 8px;
+      color: #0b2a44;
+    }
+    .popup-card .form-group {
+      margin-bottom: 1.2rem;
+    }
+    .popup-card label {
+      font-weight: 500;
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .popup-card input, .popup-card select, .popup-card textarea {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #d9e2ef;
+      border-radius: 20px 6px 20px 6px;
+      font-family: inherit;
+    }
+    .popup-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .popup-actions button {
+      padding: 0.7rem 2rem;
+      border: none;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #0d6efd;
+      color: white;
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+    /* notification & message panels */
+    .notif-panel, .message-panel {
+      position: absolute;
+      top: 70px;
+      right: 10px;
+      background: white;
+      width: 320px;
+      border-radius: 24px 8px 24px 8px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      padding: 1rem;
+      display: none;
+      z-index: 1500;
+      border: 1px solid #d9e2ef;
+    }
+    .notif-header, .message-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+      color: #0b2a44;
+    }
+    .notif-item, .message-item {
+      padding: 0.8rem 0;
+      border-bottom: 1px solid #eef3f8;
+      display: flex;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .notif-item:hover, .message-item:hover { background: #f8fafd; }
+    .notif-item i, .message-item i { color: #f5b342; width: 24px; }
+
+    /* stat cards etc (unchanged) */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.6rem;
+      margin-bottom: 2.5rem;
+    }
+    .stat-card {
+      background: white;
+      padding: 1.8rem 1.2rem;
+      border-radius: 32px 12px 32px 12px;
+      box-shadow: 0 10px 20px rgba(0, 30, 60, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: 0.2s;
+      border: 1px solid rgba(13, 110, 253, 0.1);
+      cursor: pointer;
+    }
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 30px rgba(0, 60, 120, 0.15);
+    }
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(145deg, #eaf2ff, #d4e4ff);
+      border-radius: 20px 6px 20px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #0d6efd;
+    }
+    .stat-content h3 { font-size: 1.8rem; font-weight: 700; color: #0b2a44; }
+    .stat-content p { color: #3f5e7c; font-weight: 500; }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.8rem;
+      margin-bottom: 2.4rem;
+    }
+    .card {
+      background: white;
+      border-radius: 30px 14px 30px 14px;
+      padding: 1.6rem 1.8rem;
+      box-shadow: 0 12px 24px rgba(0, 20, 40, 0.06);
+      border: 1px solid #e0ecf9;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.4rem;
+    }
+    .card-header h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-50 {
+      background: #0d6efd;
+      color: white;
+      padding: 0.2rem 0.8rem;
+      border-radius: 100px;
+      font-size: 0.8rem;
+    }
+    .mini-chart {
+      background: #f8fafd;
+      border-radius: 20px;
+      padding: 0.8rem;
+      margin-top: 0.8rem;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 130px;
+    }
+    .chart-bar {
+      flex: 1;
+      background: linear-gradient(to top, #0d6efd, #6ea8fe);
+      border-radius: 16px 16px 6px 6px;
+      transition: 0.2s;
+    }
+    .chart-bar:nth-child(1) { height: 90px; }
+    .chart-bar:nth-child(2) { height: 56px; }
+    .chart-bar:nth-child(3) { height: 120px; }
+    .chart-bar:nth-child(4) { height: 70px; }
+    .chart-bar:nth-child(5) { height: 100px; }
+    .chart-bar:nth-child(6) { height: 40px; }
+
+    .order-list {
+      margin-top: 0.5rem;
+    }
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid #eef3f8;
+    }
+    .order-item span i { color: #f5b342; margin-right: 6px; }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 24px 12px 24px 12px;
+      background: white;
+      padding: 0.2rem;
+      box-shadow: 0 10px 25px #d9e2ef;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      min-width: 680px;
+    }
+    th {
+      background: #0b2a44;
+      color: white;
+      padding: 1.1rem 1rem;
+      font-weight: 500;
+      text-align: left;
+    }
+    td {
+      padding: 1rem 1rem;
+      border-bottom: 1px solid #dae6f2;
+    }
+    .product-status {
+      background: #e2f0e8;
+      color: #1a7440;
+      font-weight: 600;
+      padding: 0.3rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      display: inline-block;
+    }
+    .status-warning { background: #fff1d6; color: #b55f0a; }
+    .action-icons i {
+      font-size: 1.2rem;
+      margin: 0 6px;
+      color: #4d6e91;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .action-icons i:hover { color: #f5b342; transform: scale(1.1); }
+
+    .quick-add {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #f5b342;
+      width: 64px;
+      height: 64px;
+      border-radius: 30px 8px 30px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: #0b2a44;
+      box-shadow: 0 12px 30px #f5b34299;
+      cursor: pointer;
+      transition: 0.2s;
+      z-index: 99;
+    }
+    .quick-add:hover { transform: rotate(15deg) scale(1.1); background: #ffc55a; }
+
+    /* responsive */
+    @media screen and (max-width: 1200px) {
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media screen and (max-width: 992px) {
+      .admin-container { grid-template-columns: 1fr; }
+      .admin-container.sidebar-collapsed { grid-template-columns: 1fr; }
+      .admin-sidebar {
+        position: fixed;
+        left: -100%;
+        top: 0;
+        bottom: 0;
+        width: 280px;
+        z-index: 1000;
+        transition: left 0.3s ease;
+        padding: 1.8rem 1rem;
+      }
+      .admin-sidebar.show {
+        left: 0;
+        box-shadow: 10px 0 40px black;
+      }
+      .menu-toggle {
+        display: inline-block;
+      }
+      .collapse-toggle { display: none; }
+      .insight-grid { grid-template-columns: 1fr; }
+      .search-wrapper { max-width: 100%; }
+    }
+    @media screen and (max-width: 576px) {
+      .admin-main { padding: 1.5rem 1rem; }
+      .stat-grid { grid-template-columns: 1fr; }
+      .header-title h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="admin-container" id="adminContainer">
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <button class="collapse-toggle" id="desktopCollapseBtn" title="collapse sidebar"><i class="fas fa-chevron-left"></i></button>
+    <div class="sidebar-logo">
+      Sh<i class="fa-solid fa-star"></i>p Naija <span>admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-key="dashboard"><i class="fas fa-chart-pie"></i><span> Dashboard</span></button>
+      <button class="nav-item" data-key="products"><i class="fas fa-box-open"></i><span> Products</span></button>
+      <button class="nav-item" data-key="orders"><i class="fas fa-shopping-cart"></i><span> Orders</span></button>
+      <button class="nav-item" data-key="customers"><i class="fas fa-users"></i><span> Customers</span></button>
+      <button class="nav-item" data-key="categories"><i class="fas fa-tags"></i><span> Categories</span></button>
+      <button class="nav-item" data-key="discounts"><i class="fas fa-percent"></i><span> Discounts</span></button>
+      <button class="nav-item" data-key="analytics"><i class="fas fa-chart-line"></i><span> Analytics</span></button>
+      <button class="nav-item" data-key="settings"><i class="fas fa-cog"></i><span> Settings</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <img src="https://ui-avatars.com/api/?background=0D6EFD&color=fff&name=Marvel+Oko" alt="admin">
+        <div><span>Marvel Oko</span><br><small style="color:#b0caf0;">Super admin</small></div>
+      </div>
+      <div style="cursor: pointer;" id="logoutBtn"><i class="fas fa-sign-out-alt" style="color: #f5b342;"></i> <span>Logout</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="admin-main">
+    <div class="main-header">
+      <div class="header-title">
+        <h1>Dashboard <span>live</span></h1>
+      </div>
+      <!-- SEARCH BAR -->
+      <div class="search-wrapper">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search products, orders..." id="globalSearch">
+        <button id="searchBtn">Search</button>
+      </div>
+      <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i> Menu</button>
+      <div class="header-icons">
+        <div class="icon-badge" id="notifIcon">
+          <i class="fas fa-bell"></i>
+          <span class="badge-count">4</span>
+        </div>
+        <div class="icon-badge" id="messageIcon">
+          <i class="fas fa-envelope"></i>
+          <span class="badge-count">3</span>
+        </div>
+        <span style="background:#f5b342; padding:0.4rem 1rem; border-radius: 40px;">🇳🇬 Naija</span>
+      </div>
+      <!-- notification panel -->
+      <div class="notif-panel" id="notifPanel">
+        <div class="notif-header"><span>Notifications</span><i class="fas fa-cog"></i></div>
+        <div class="notif-item"><i class="fas fa-truck"></i> Order #SN2045 shipped</div>
+        <div class="notif-item"><i class="fas fa-exclamation-triangle" style="color:#f5b342;"></i> Low stock: Handbags</div>
+        <div class="notif-item"><i class="fas fa-star"></i> New 5-star review</div>
+        <div class="notif-item"><i class="fas fa-undo-alt"></i> Return requested #RN101</div>
+      </div>
+      <!-- message panel -->
+      <div class="message-panel" id="messagePanel">
+        <div class="message-header"><span>Messages</span><i class="fas fa-plus"></i></div>
+        <div class="message-item"><i class="fas fa-user-circle"></i> Chidi: "New order inquiry"</div>
+        <div class="message-item"><i class="fas fa-user-circle"></i> Amina: "Payment failed"</div>
+        <div class="message-item"><i class="fas fa-user-circle"></i> Kofi: " restock please"</div>
+      </div>
+    </div>
+
+    <!-- stat cards -->
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-icon"><i class="fas fa-wallet"></i></div><div class="stat-content"><h3>₦84.2M</h3><p>Revenue (30d)</p></div></div>
+      <div class="stat-card"><div class="stat-icon"><i class="fas fa-shopping-bag"></i></div><div class="stat-content"><h3>12.4k</h3><p>Orders</p></div></div>
+      <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-content"><h3>9.2k</h3><p>New customers</p></div></div>
+      <div class="stat-card"><div class="stat-icon"><i class="fas fa-cube"></i></div><div class="stat-content"><h3>156</h3><p>Products</p></div></div>
+    </div>
+
+    <!-- insight row -->
+    <div class="insight-grid">
+      <div class="card">
+        <div class="card-header"><h2><i class="fas fa-fire" style="color:#f5b342;"></i> Weekly sales (₦)</h2><span class="badge-50">+24%</span></div>
+        <div class="mini-chart">
+          <div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div><div class="chart-bar"></div>
+        </div>
+        <p style="margin-top:1rem;"><i class="fas fa-arrow-up" style="color:#19a768;"></i> 18.3% vs last week</p>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2><i class="fas fa-clock"></i> Pending actions</h2></div>
+        <div class="order-list">
+          <div class="order-item"><span><i class="fas fa-truck"></i> 23 orders to ship</span><span class="product-status" style="cursor:pointer;" id="shipOrders">urgent</span></div>
+          <div class="order-item"><span><i class="fas fa-undo-alt"></i> 5 return requests</span><span class="status-warning" style="cursor:pointer;" id="returnRequests">waiting</span></div>
+          <div class="order-item"><span><i class="fas fa-comment"></i> 12 low stock alerts</span><span class="status-warning" style="cursor:pointer;" id="lowStockAlert">critical</span></div>
+          <div class="order-item"><span><i class="fas fa-star"></i> 8 new reviews</span><span>⭐4.8</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- product table header + add button -->
+    <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <h2 style="font-size: 1.7rem; font-weight: 600;">🛍️ Manage products (156 items)</h2>
+      <button style="background:#0d6efd; color:white; border:none; padding:0.8rem 2rem; border-radius: 40px; font-weight:600; box-shadow:0 4px 12px #0d6efd99; cursor:pointer;" id="addProductBtn"><i class="fas fa-plus"></i> Add new product</button>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Product ID</th><th>Name</th><th>Price (₦)</th><th>Stock</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="productTableBody">
+          <tr data-id="SN1001"><td>#SN1001</td><td>24 PCS Bobby pins</td><td>499</td><td>324</td><td>Fashion</td><td><span class="product-status">active</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i> <i class="fas fa-heart"></i></td></tr>
+          <tr data-id="SN1002"><td>#SN1002</td><td>ARHANORY Bracelet</td><td>3,904</td><td>158</td><td>Fashion</td><td><span class="product-status">active</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i> <i class="fas fa-heart"></i></td></tr>
+          <tr data-id="SN1003"><td>#SN1003</td><td>Women Handbags</td><td>7,986</td><td>77</td><td>Fashion</td><td><span class="status-warning">low stock</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i></td></tr>
+          <tr data-id="SN1004"><td>#SN1004</td><td>PU Leather Wallet</td><td>5,215</td><td>200</td><td>Fashion</td><td><span class="product-status">active</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i></td></tr>
+          <tr data-id="SN1005"><td>#SN1005</td><td>Retro sunglasses</td><td>5,000</td><td>95</td><td>Accessories</td><td><span class="product-status">active</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i></td></tr>
+          <tr data-id="SN1006"><td>#SN1006</td><td>Power Bank 20k mAh</td><td>15,990</td><td>42</td><td>Electronics</td><td><span class="product-status">active</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i></td></tr>
+          <tr data-id="SN1007"><td>#SN1007</td><td>Laptop stand</td><td>3,904</td><td>18</td><td>Tech</td><td><span class="status-warning">reorder</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i></td></tr>
+          <tr data-id="SN1008"><td>#SN1008</td><td>Headset Gamer</td><td>5,990</td><td>63</td><td>Audio</td><td><span class="product-status">active</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i></td></tr>
+          <tr data-id="SN1009"><td>#SN1009</td><td>iPhone 12 screen</td><td>1,500</td><td>230</td><td>Parts</td><td><span class="product-status">active</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i></td></tr>
+          <tr data-id="SN1010"><td>#SN1010</td><td>Realme case</td><td>3,500</td><td>500+</td><td>Accessories</td><td><span class="product-status">active</span></td><td class="action-icons"><i class="fas fa-edit"></i> <i class="fas fa-eye"></i></td></tr>
+          <tr style="background:#eef5ff;"><td colspan="7" style="text-align: center; font-weight: 500;"> and 146 more products</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- additional cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 1.5rem; margin-top: 2.5rem;">
+      <div class="card"><i class="fas fa-tag" style="font-size:2rem; color:#f5b342;"></i><h3>Top categories</h3><p>Fashion (42) · Phones (28) · Electronics (31)</p></div>
+      <div class="card"><i class="fas fa-truck-fast" style="font-size:2rem; color:#0d6efd;"></i><h3>Delivery</h3><p>14 pending dispatch</p></div>
+      <div class="card"><i class="fas fa-wallet" style="font-size:2rem; color:#19a768;"></i><h3>Payments</h3><p>Verve, Mastercard, Opay</p></div>
+    </div>
+
+    <div class="quick-add" id="quickAddBtn"><i class="fas fa-plus"></i></div>
+  </main>
+</div>
+
+<!-- ADD PRODUCT POPUP -->
+<div class="overlay" id="productPopup">
+  <div class="popup-card">
+    <h2><i class="fas fa-box-open" style="color:#f5b342;"></i> Add new product</h2>
+    <div class="form-group"><label>Product Name</label><input type="text" placeholder="e.g. Ankara maxi dress" id="prodName"></div>
+    <div class="form-group"><label>Price (₦)</label><input type="number" id="prodPrice" value="0"></div>
+    <div class="form-group"><label>Category</label><select id="prodCat"><option>Fashion</option><option>Electronics</option><option>Accessories</option></select></div>
+    <div class="form-group"><label>Stock</label><input type="number" id="prodStock" value="1"></div>
+    <div class="popup-actions">
+      <button class="btn-secondary" id="closePopup">Cancel</button>
+      <button class="btn-primary" id="saveProduct">Add product</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // Collapsible desktop
+    const container = document.getElementById('adminContainer');
+    const desktopCollapse = document.getElementById('desktopCollapseBtn');
+    if (desktopCollapse) {
+      desktopCollapse.addEventListener('click', function() {
+        container.classList.toggle('sidebar-collapsed');
+        const icon = desktopCollapse.querySelector('i');
+        if (container.classList.contains('sidebar-collapsed')) {
+          icon.classList.remove('fa-chevron-left');
+          icon.classList.add('fa-chevron-right');
+        } else {
+          icon.classList.remove('fa-chevron-right');
+          icon.classList.add('fa-chevron-left');
+        }
+      });
+    }
+
+    // Mobile menu
+    const sidebar = document.getElementById('adminSidebar');
+    const toggleBtn = document.getElementById('menuToggle');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); sidebar.classList.toggle('show'); });
+      document.addEventListener('click', (e) => { if (window.innerWidth <= 992 && !sidebar.contains(e.target) && !toggleBtn.contains(e.target)) sidebar.classList.remove('show'); });
+    }
+
+    // SEARCH functionality
+    const searchInput = document.getElementById('globalSearch');
+    const searchBtn = document.getElementById('searchBtn');
+    function performSearch() {
+      const term = searchInput.value.trim().toLowerCase();
+      alert(term ? `🔍 Searching for "${term}" (demo)` : '🔍 Enter a search term');
+    }
+    searchBtn.addEventListener('click', performSearch);
+    searchInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') performSearch(); });
+
+    // Notifications panel toggle
+    const notifIcon = document.getElementById('notifIcon');
+    const notifPanel = document.getElementById('notifPanel');
+    const messageIcon = document.getElementById('messageIcon');
+    const messagePanel = document.getElementById('messagePanel');
+    notifIcon.addEventListener('click', (e) => { e.stopPropagation(); notifPanel.style.display = notifPanel.style.display === 'block' ? 'none' : 'block'; messagePanel.style.display = 'none'; });
+    messageIcon.addEventListener('click', (e) => { e.stopPropagation(); messagePanel.style.display = messagePanel.style.display === 'block' ? 'none' : 'block'; notifPanel.style.display = 'none'; });
+    document.addEventListener('click', () => { notifPanel.style.display = 'none'; messagePanel.style.display = 'none'; });
+    notifPanel.addEventListener('click', (e) => e.stopPropagation());
+    messagePanel.addEventListener('click', (e) => e.stopPropagation());
+
+    // Popup for add product
+    const popup = document.getElementById('productPopup');
+    const addBtn = document.getElementById('addProductBtn');
+    const quickAdd = document.getElementById('quickAddBtn');
+    const closePopup = document.getElementById('closePopup');
+    const saveProduct = document.getElementById('saveProduct');
+
+    function openPopup() { popup.style.display = 'flex'; }
+    function closePopupFunc() { popup.style.display = 'none'; }
+
+    addBtn.addEventListener('click', openPopup);
+    quickAdd.addEventListener('click', openPopup);
+    closePopup.addEventListener('click', closePopupFunc);
+    saveProduct.addEventListener('click', () => {
+      const name = document.getElementById('prodName').value || 'Unnamed';
+      alert(`✅ Product "${name}" added (demo) — would refresh table`);
+      closePopupFunc();
+    });
+    window.addEventListener('click', (e) => { if (e.target === popup) closePopupFunc(); });
+
+    // Nav items active + demo
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function() {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        this.classList.add('active');
+        alert(`🌍 ${this.getAttribute('data-key')} section`);
+      });
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', () => alert('🔒 Logout (demo)'));
+
+    // Pending actions clicks
+    document.getElementById('shipOrders')?.addEventListener('click', () => alert('🚚 23 orders ready to ship'));
+    document.getElementById('returnRequests')?.addEventListener('click', () => alert('↩️ 5 return requests'));
+    document.getElementById('lowStockAlert')?.addEventListener('click', () => alert('⚠️ 12 low stock items'));
+
+    // Table action icons
+    document.querySelectorAll('.action-icons i').forEach(icon => {
+      icon.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (icon.classList.contains('fa-heart')) icon.style.color = icon.style.color === 'rgb(255, 107, 130)' ? '#4d6e91' : '#ff6b82';
+        else if (icon.classList.contains('fa-edit')) alert('✏️ Edit product');
+        else if (icon.classList.contains('fa-eye')) alert('👀 View details');
+      });
+    });
+
+    // Stat cards click
+    document.querySelectorAll('.stat-card').forEach(c => c.addEventListener('click', () => alert('📊 Stats modal')));
+
+    // Hide desktop collapse on mobile
+    function handleResize() {
+      if (window.innerWidth <= 992) { desktopCollapse.style.display = 'none'; container.classList.remove('sidebar-collapsed'); }
+      else { desktopCollapse.style.display = 'flex'; }
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+  })();
+</script>
+</body>
+</html>
